@@ -14,9 +14,9 @@ should be parsed in the unit tests below.
 # online references for implementing an XML/SSML parser.
 #
 
-
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
-from typing import List, Union, Dict
+from typing import List, Union, Dict 
 
 SSMLNode = Union["SSMLText", "SSMLTag"]
 
@@ -45,12 +45,32 @@ class SSMLText:
 
 def parseSSML(ssml: str) -> SSMLNode:
     # TODO: implement this function
-    raise NotImplementedError()
+    root = ET.fromstring(ssml)
+
+    def parse_element(elem) -> SSMLNode:
+        if len(elem) == 0 and (elem.text is not None):
+            return SSMLNode(elem.text)
+        
+        children =[]
+        if elem.text:
+            children.append(SSMLText(elem.text))
+
+        for child in elem:
+            children.append(parse_element(child))
+            if child.tail:
+                children.append(SSMLText(child.tail))
+                
+        return SSMLTag(name=elem.tag, attributes=elem.attrib, children=children)
+    return parse_element(root)
 
 
 def ssmlNodeToText(node: SSMLNode) -> str:
     # TODO: implement this function
-    raise NotImplementedError()
+    if isinstance(node, SSMLText):
+        return node.text
+    elif isinstance(node, SSMLTag):
+        return "".join(ssmlNodeToText(child) for child in node.children)
+    return ""
 
 
 def unescapeXMLChars(text: str) -> str:
