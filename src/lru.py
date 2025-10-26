@@ -19,7 +19,10 @@ class LRUCache:
 
     def has(self, key: str) -> bool:
         # TODO: implement this function
-        return key in self.cache
+        if key not in self.cache:
+            return False
+        self.cache.move_to_end(key)
+        return True
 
     def get(self, key: str) -> Optional[Any]:
         # TODO: implement this function
@@ -31,7 +34,7 @@ class LRUCache:
     def set(self, key: str, value: Any):
         # TODO: implement this function
         if key in self.cache:
-            self.cache.move_to_end[key]
+            self.cache.move_to_end(key)
         self.cache[key] = value
         
         if len(self.cache) > self.item_limit:
